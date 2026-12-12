@@ -8,6 +8,10 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     database_url: str = "sqlite:///./meetmind.db"
 
+    livekit_url: str = ""
+    livekit_api_key: str = ""
+    livekit_api_secret: str = ""
+
     model_config = SettingsConfigDict(env_file=".env")
 
 
