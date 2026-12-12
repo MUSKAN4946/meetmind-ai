@@ -1,6 +1,6 @@
 import os
 
-# settings import hone se pehle env set karna zaroori hai
+# Environment variables must be set before settings is imported
 os.environ.setdefault("SECRET_KEY", "test-secret-key")
 os.environ["LIVEKIT_URL"] = "wss://test.livekit.cloud"
 os.environ["LIVEKIT_API_KEY"] = "testkey"
@@ -16,7 +16,7 @@ from app.config import settings
 from app.database import Base, get_db
 from app.main import app
 
-# env se aayi values ko pakka kar do (.env se override ho sakti hain)
+# Force the test values, since .env could override them
 settings.livekit_url = "wss://test.livekit.cloud"
 settings.livekit_api_key = "testkey"
 settings.livekit_api_secret = "testsecret-testsecret-testsecret-123"
