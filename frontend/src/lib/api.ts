@@ -17,6 +17,17 @@ export type Meeting = {
   ended_at: string | null;
 };
 
+
+
+
+export type JoinInfo = {
+  room_code: string;
+  livekit_url: string;
+  token: string;
+};
+
+
+
 export class ApiError extends Error {
   status: number;
 
@@ -87,4 +98,15 @@ export const api = {
   listMeetings: () => request<Meeting[]>("/meetings"),
 
   createMeeting: (title: string) => request<Meeting>("/meetings", jsonBody({ title })),
+  getMeeting: (roomCode: string) => request<Meeting>(`/meetings/${roomCode}`),
+
+  joinMeeting: (roomCode: string) =>
+    request<JoinInfo>(`/meetings/${roomCode}/join`, { method: "POST" }),
+
+  endMeeting: (roomCode: string) =>
+    request<Meeting>(`/meetings/${roomCode}/end`, { method: "POST" }),
 };
+
+
+
+

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Check, CheckCircle2, Copy, LogOut, Plus, Radio, Video } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Check, CheckCircle2, Copy, LogIn, LogOut, Plus, Radio, Video } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Button from "../components/Button";
 import Input from "../components/Input";
@@ -30,7 +31,6 @@ function getInitials(name: string): string {
     .join("");
 }
 
-
 function getGreeting(): string {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
@@ -38,13 +38,12 @@ function getGreeting(): string {
   return "Good evening";
 }
 
-
-
-
 type Stat = { label: string; value: number; icon: LucideIcon; tone: string };
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [joinCode, setJoinCode] = useState("");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -73,6 +72,12 @@ export default function Dashboard() {
     } finally {
       setCreating(false);
     }
+  }
+
+  function handleJoin(e: FormEvent) {
+    e.preventDefault();
+    const code = joinCode.trim().toLowerCase();
+    if (code) navigate(`/room/${code}`);
   }
 
   async function copyCode(code: string) {
@@ -125,8 +130,10 @@ export default function Dashboard() {
 
       <main className="mx-auto max-w-5xl space-y-8 px-6 py-10">
         <section className="space-y-1">
-                    <h1 className="text-3xl font-bold tracking-tight text-white">Dashboard</h1>
-          <p className="text-slate-400">Create a new meeting or review your past ones.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-white">
+            {getGreeting()}, {user?.name.split(" ")[0]}
+          </h1>
+          <p className="text-slate-400">Your meetings and AI-generated notes, all in one place.</p>
         </section>
 
         <section className="grid gap-4 sm:grid-cols-3">
@@ -167,6 +174,27 @@ export default function Dashboard() {
             <Button type="submit" loading={creating} className="sm:h-[42px]">
               <Plus size={16} />
               Create meeting
+            </Button>
+          </form>
+        </section>
+
+        <section className="rounded-2xl border border-navy-800 bg-navy-800/50 p-6">
+          <h2 className="text-lg font-semibold text-white">Join a meeting</h2>
+          <p className="mb-4 text-sm text-slate-400">Enter the room code you received from the host.</p>
+          <form onSubmit={handleJoin} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <Input
+                label="Room code"
+                name="joinCode"
+                placeholder="abc-defg-hij"
+                required
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value)}
+              />
+            </div>
+            <Button type="submit" className="sm:h-[42px]">
+              <LogIn size={16} />
+              Join meeting
             </Button>
           </form>
         </section>
@@ -222,18 +250,26 @@ export default function Dashboard() {
                       {m.status}
                     </span>
                   </div>
-                  <button
-                    onClick={() => copyCode(m.room_code)}
-                    aria-label={`Copy room code ${m.room_code}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-navy-900 px-3 py-2 font-mono text-sm text-accent-400 transition hover:bg-navy-950"
-                  >
-                    {m.room_code}
-                    {copied === m.room_code ? (
-                      <Check size={14} className="text-emerald-400" />
-                    ) : (
-                      <Copy size={14} />
+                  <div className="flex items-center justify-between gap-3">
+                    <button
+                      onClick={() => copyCode(m.room_code)}
+                      aria-label={`Copy room code ${m.room_code}`}
+                      className="inline-flex items-center gap-2 rounded-lg bg-navy-900 px-3 py-2 font-mono text-sm text-accent-400 transition hover:bg-navy-950"
+                    >
+                      {m.room_code}
+                      {copied === m.room_code ? (
+                        <Check size={14} className="text-emerald-400" />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                    </button>
+                    {m.status !== "ended" && (
+                      <Button onClick={() => navigate(`/room/${m.room_code}`)} className="py-2">
+                        <LogIn size={16} />
+                        Join
+                      </Button>
                     )}
-                  </button>
+                  </div>
                 </li>
               ))}
             </ul>
